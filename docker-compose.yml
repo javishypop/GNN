@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  jupyter:
+    build: .
+    image: gnn-jupyterlab:latest
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./:/home/jovyan/work
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+    command: start-notebook.sh --NotebookApp.token=''
+    restart: unless-stopped

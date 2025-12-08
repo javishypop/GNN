@@ -1,0 +1,131 @@
+Predicting New Delhi Metallo-Beta-Lactamase-1 (NDM-1) Resistance Mutations via FASTA-based Graph Neural Network
+
+Proponent:
+Amir Hezekiah F. Espanto
+
+Proposed Start Date: August 2025
+Proposed End Date: March 2026
+
+Rationale
+
+Antibiotic resistance remains as one of the most urgent threats to global health in the 21st century. The emergence of bacteria producing NDM-1 has induced many Beta-lactam antibiotics. The treatments that were once effective are now ineffective due to antibiotic resistance. NDM-1 hydrolyzes a wide scope of carbapenems, penicillins, and cephalosporins, making illnesses very hard to treat and contributing to significant mortality worldwide. Since the discovery in 2008 from Klebsiella pneumoniae in India, the gene encoding NDM-1 (blaNDM-1) has rapidly been spreading through plasmid transfer among various bacterial species, which accelerates its spread globally. This fast transmission shows the urgent need for predictive models capable of forecasting mutations that may further enhance resistance or change the enzyme's properties.
+
+Traditional means of prediction such as in vitro methods, site-directed mutagenesis or crystallographic analysis is costly, time-consuming, and limited in scope as NDM-1 requires BSL-4 facilities for testing. The increase of availability of computational tools has made it easier and safer for researchers to test and predict mutations of NDM-1.
+
+Deep learning models such as Graph Neural Networks (GNNs) have become a promising tool in computational biology because they can capture relationships within protein sequences and structures without relying solely on handcrafted features. This study leverages these advances to design a model that predicts potential resistance-conferring mutations in NDM-1, with the aim of aiding researchers anticipate antibiotic resistance before it emerges clinically.
+
+Several studies have applied computational methods to understand NDM-1's structure, activity on a molecular scale, and evolution. Recent comprehensive reviews have documented the rapid global dissemination of NDM-producing bacteria and the clinical implications of various NDM variants, emphasizing the urgent need for predictive tools (Wu et al., 2019).
+
+Recent advances in protein language models have demonstrated success in predicting mutation effects. Lin et al. (2023) introduced ESM-2, a large-scale protein language model trained on 250 million protein sequences that captures evolutionary context and structural constraints directly from sequence data. This approach has shown remarkable ability to predict protein structure and function without explicit 3D modeling, suggesting that sequence-based predictions can capture mutation trends through conserved residues and co-evolving sites that encode implicit structural information.
+
+Conversely, structure-based approaches using tools like Rosetta (Leman et al., 2020) argue that accurate mutation prediction requires accounting for 3D geometry of active sites, loop dynamics, and metal-ion coordination. These methods demonstrate that atomic-level interactions and conformational changes provide critical context for understanding mutation effects.
+
+Between these perspectives, hybrid approaches combining sequence embeddings with graph-based structural information have emerged. Graph neural networks for proteins (Gainza et al., 2023; Stärk et al., 2022) have shown that combining sequence representations with spatial proximity graphs can improve protein design and binding predictions even without full atomic modeling.
+
+The rationale behind this study is to test whether ESM-2-derived sequence representations combined with graph neural networks can yield biologically meaningful predictions for NDM-1 mutations. By demonstrating that this approach can anticipate functional mutations, this study aims to provide a fast, interpretable, and resource-efficient tool for drug discovery and public health surveillance. Ultimately, the project seeks to contribute to the advancement of computational methods that can preemptively identify emerging resistance threats, aligning AI with the global battle against antimicrobial resistance.
+
+A. Problem Being Addressed
+
+General Problem:
+How can Graph Neural Networks (GNNs) be best used to forecast NDM-1 antibiotic resistant mutations?
+
+Specific Question:
+Can ESM-2-derived embeddings play a part in improving the accuracy of mutation prediction in NDM-1 in terms of:
+1.1 Distance to active site for predicted top 10 residues.
+1.2 Effect of mutation on protein stability (ΔΔG).
+1.3 Describes the accuracy of the GNN in differentiating Neutral mutations from AMR mutations (AUROC).
+1.4 Quantifies residue motion, identifying whether resistance mutations occur in dynamic regions (measured by B-factor).
+1.5 Reflects the strength of GNN-encoded residue features, highlights residues most influential in resistance prediction.
+
+B. Goals, Expected Outcomes, and Hypothesis
+
+Engineering Goal & Expected Outcomes:
+The engineering goal of this study is to design a computational framework that utilizes GNNs and ESM-2-derived embeddings to forecast potential resistance mutations in NDM-1. This study integrates computational biology within machine learning. The study aims to streamline the forecasting of antibiotic resistance, reducing the need for laboratory experiments. The expected outcomes of this study is to validate the GNN's ability to perform well under the given parameters: (ΔΔG, AUROC, and B-factor). The model is expected to forecast key mutation patterns that offer insight into the enzyme's stability and behavior structurally. In addition, the researcher expects that the GNN framework will be reproducible and can be used in future studies.
+
+Hypothesis:
+Accepted Hypothesis: The Graph Neural Network (GNN) trained on ESM-2-derived sequence features can predict NDM-1 mutations that confer antibiotic resistance, showing a strong relationship between stability (ΔΔG) and mutation effects in an experimental plane.
+Null Hypothesis: The Graph Neural Network (GNN) trained on ESM-2-derived sequence features cannot predict NDM-1 mutations that confer antibiotic resistance, which shows no strong relationship between stability (ΔΔG) and mutation effects in an experimental plane.
+
+C. Methodology
+
+This study focuses on a computational framework that forecasts Resistance-Associated Single-point mutations in NDM-1 by using ESM-2-derived Sequence & Structural embeddings with a GNN. The framework includes data collection, structural forecasting and feature extraction, graph construction, GNN model training, & evaluation analysis.
+
+C.1 Procedures
+
+Data Collection:
+Sequences for NDM-1 and other clinically observed variants that stem from it (NDM-2, NDM-3, NDM-4, NDM-5, NDM-6, NDM-7, NDM-9) were retrieved from Uniprot & NCBI to serve as comparative references. The researcher did not use experimental mutation data. Instead, the researcher generated an in silico mutational library by introducing all possible single-amino-acid substitutions into the base sequence (NDM-1). These were later used for embedding extraction and mutation scoring.
+
+Embedding Generation via ESM-2:
+Sequence embeddings were done using the pre-trained ESM-2 (650M) protein language model (Lin et al., 2023). Each sequence was tokenized and passed through the model to get a 1280-dimensional representation for every residue. These embeddings capture evolutionary context, structural priors, and biochemical features learned from large-scale protein corpora. The results were used for graph construction and perturbation analysis.
+
+Structural Graph Construction:
+A residue-level structural graph of NDM-1 was generated using the solved crystal structure (PDB ID: 3SPU). Each C-alpha-carbon was treated as a node, and edges were created between nodes separated by less than or equal to 8.0 Angstroms to represent spatial proximity. This radius was chosen to capture relevant intramolecular contacts, including non-covalent interactions beyond the primary sequence, while maintaining computational efficiency. The graph topology represents the 3D organization of catalytic loops, zinc-binding residues, and peripheral stabilizing regions. Node features combined compressed ESM-2 embeddings with physicochemical properties to represent both local and sequence context.
+
+Functional Residue Prediction:
+An ensemble of 5 GNN models combining Graph Convolutional Network (GCN) and Graph Attention Network (GAT) layers was trained to identify functionally critical residues, implemented using PyTorch Geometric. Catalytic and metal-binding residues (120, 122, 124, 189, 208, and 250) served as labels based on NDM-1 structural studies available in the Protein Data Bank. The output Mean-GNN-Score quantified each residue's functional importance.
+
+Mutation Importance Assessment:
+Mutation importance was measured by mutational sensitivity using L2 norms between wild-type and mutant embeddings. The maximum perturbation per position (max-L2-Delta) was combined with the GNN importance score (60/40 weighting) to generate a final mutation-risk metric.
+
+Visualization and Output:
+Results were visualized using UMAP projection of embeddings and structural mapping of importance scores onto the PDB structure using modified B-factors for PyMOL visualization.
+
+C.2 Testing of Parameters
+
+Using the output file final_rankings.csv, the researcher will evaluate the GNN ensemble's performance across multiple validation metrics:
+
+AUROC (Area Under ROC Curve): The model calculates AUROC automatically during execution to measure the GNN ensemble's ability to differentiate between active site residues and neutral positions. This metric is computed by comparing predicted scores against known catalytic residues (H120, H122, D124, H189, C208, H250) and saved in the comprehensive report.
+
+GNN Embedding Strength (L2 Norm): The L2 norm of each residue's final GNN embedding is calculated as a measure of residue salience. High L2 norms combined with high prediction scores identify structural hotspots most influential in resistance prediction.
+
+Statistical Validation: Pearson and Spearman correlations between L2-based mutation sensitivity and GNN importance scores are computed. Permutation testing (n=1000) assesses statistical significance of top-ranked predictions. Precision-Recall AUC evaluates model performance on imbalanced active site detection.
+
+Experimental Validation: The model validates predictions against published MIC (Minimum Inhibitory Concentration) data from clinical NDM variants (NDM-1 through NDM-9). Correlation between ESM-2 embedding distances and experimental resistance levels confirms biological relevance based on published resistance data (Wu et al., 2019; Nordmann et al., 2021).
+
+Structure Validation: When ESMFold-predicted structures are generated, RMSD (Root Mean Square Deviation) is calculated against the crystal structure (PDB: 3SPU) to ensure structural accuracy (target: < 2.0 Å).
+
+Optional External Validation (Post-Processing): Distance to active site can be calculated from the generated PDB structure using PyMOL or BioPython. ΔΔG (Stability Changes) can be measured using external tools (Rosetta, FoldX) by loading the output mutations from mutation_suggestions.csv. B-factor analysis is available from the generated colored_structure.pdb file for PyMOL visualization.
+
+C.3 Risks and Safety
+
+This study is computational only and does not require biological samples, chemicals, or live organisms.
+
+Possible Risks:
+- Data loss / corrupted files
+- System overload
+- Software crashes
+
+Safety Management:
+- Regular data backups
+- Use official software
+- Monitor hardware use
+
+C.4 Data Analysis and Validation
+
+Model Evaluation: An ensemble of 5 GNN models (combining GCN and GAT layers) was trained using ESM-2-derived embeddings (1280-dimensional) combined with physicochemical features and secondary structure predictions. Model performance is assessed through AUROC for active site classification accuracy, cross-validation metrics (mean validation loss, training convergence), and ensemble uncertainty quantification (standard deviation across the 5 model runs).
+
+Structural & Biochemical Validation: Residue-level predictions are evaluated using multiple complementary metrics. GNN Importance Score represents the mean ensemble prediction score (averaged across 5 models) quantifying each residue's functional significance. Mutational Sensitivity (L2 Delta) measures maximum perturbation in ESM-2 embedding space when residue is mutated, indicating evolutionary constraint. Combined Ranking uses a weighted score (60% mutational sensitivity + 40% GNN importance) to identify resistance hotspots. Correlation Analysis through Pearson and Spearman correlations validates that GNN predictions align with evolutionary signals. Experimental Correlation measures embedding distances correlated with published carbapenem MIC data to confirm clinical relevance. Statistical Significance via permutation testing confirms top predictions are non-random (p < 0.05).
+
+Output Validation: Top-ranked residues are compared against known zinc-binding sites and catalytic residues from structural studies. ESM-2 Masked Language Modeling suggests biologically plausible amino acid substitutions. Structure-based visualization (B-factor coloring) enables spatial interpretation of hotspots. Ensemble standard deviation provides confidence intervals for predictions.
+
+D. Reference List
+
+Wu, W., Feng, Y., Tang, G., Qiao, F., McNally, A., & Zong, Z. (2019). NDM metallo-β-lactamases and their bacterial producers in health care settings. Clinical Microbiology Reviews, 32(2), e00115-18. https://doi.org/10.1128/CMR.00115-18 PMID: 30814115
+
+Leman, J. K., Weitzner, B. D., Lewis, S. M., Adolf-Bryfogle, J., Alam, N., Alford, R. F., Aprahamian, M., Baker, D., Barlow, K. A., Barth, P., Basanta, B., Bender, B. J., Blacklock, K., Bonet, J., Boyken, S. E., Bradley, P., Bystroff, C., Conway, P., Cooper, S., ... Bonneau, R. (2020). Macromolecular modeling and design in Rosetta: recent methods and frameworks. Nature Methods, 17(7), 665-680. https://doi.org/10.1038/s41592-020-0848-2 PMID: 32483333
+
+Nordmann, P., Shields, R. K., Doi, Y., Takemura, M., Echols, R., & Kreiswirth, B. N. (2021). Mechanisms of reduced susceptibility to ceftazidime-avibactam among isolates from the International Network for Optimal Resistance Monitoring (INFORM) program, 2012-2015. Journal of Antimicrobial Chemotherapy, 76(3), 665-675. https://doi.org/10.1093/jac/dkaa490 PMID: 33279982
+
+Stärk, H., Ganea, O., Pattanaik, L., Barzilay, R., & Jaakkola, T. (2022). EquiBind: Geometric deep learning for drug binding structure prediction. Proceedings of the 39th International Conference on Machine Learning, 162, 20503-20521. arXiv:2202.05146
+
+Lin, Z., Akin, H., Rao, R., Hie, B., Zhu, Z., Lu, W., Smetanin, N., Verkuil, R., Kabeli, O., Shmueli, Y., dos Santos Costa, A., Fazel-Zarandi, M., Sercu, T., Candido, S., & Rives, A. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model. Science, 379(6637), 1123-1130. https://doi.org/10.1126/science.ade2574 PMID: 36927031
+
+Gainza, P., Wehrle, S., Van Hall-Beauvais, A., Marchand, A., Scheck, A., Harteveld, Z., Buckley, S., Ni, D., Tan, S., Sverrisson, F., Goverde, C., Turelli, P., Raclot, C., Teslenko, A., Pacesa, M., Rosset, S., Georgeon, S., Marsden, J., Petruzzella, A., ... Correia, B. E. (2023). De novo design of protein interactions with learned surface fingerprints. Nature, 617(7959), 176-184. https://doi.org/10.1038/s41586-023-05993-x PMID: 37076616
+
+Baek, M., DiMaio, F., Anishchenko, I., Dauparas, J., Ovchinnikov, S., Lee, G. R., Wang, J., Cong, Q., Kinch, L. N., Schaeffer, R. D., Millán, C., Park, H., Adams, C., Glassman, C. R., DeGiovanni, A., Pereira, J. H., Rodrigues, A. V., van Dijk, A. A., Ebrecht, A. C., ... Baker, D. (2021). Accurate prediction of protein structures and interactions using a three-track neural network. Science, 373(6557), 871-876. https://doi.org/10.1126/science.abj8754 PMID: 34282049
+
+Jumper, J., Evans, R., Pritzel, A., Green, T., Figurnov, M., Ronneberger, O., Tunyasuvunakool, K., Bates, R., Žídek, A., Potapenko, A., Bridgland, A., Meyer, C., Kohl, S. A. A., Ballard, A. J., Cowie, A., Romera-Paredes, B., Nikolov, S., Jain, R., Adler, J., ... Hassabis, D. (2021). Highly accurate protein structure prediction with AlphaFold. Nature, 596(7873), 583-589. https://doi.org/10.1038/s41586-021-03819-2 PMID: 34265844
+
+World Health Organization. (2017). Global priority list of antibiotic-resistant bacteria to guide research, discovery, and development of new antibiotics. WHO. https://www.who.int/publications/i/item/WHO-EMP-IAU-2017.12
+
+Protein Data Bank. (2011). Structure of NDM-1 (PDB ID: 3SPU). https://www.rcsb.org/structure/3SPU
